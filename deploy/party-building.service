@@ -1,0 +1,23 @@
+[Unit]
+Description=Party Building QA FastAPI
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=partyapp
+Group=partyapp
+WorkingDirectory=/opt/party-building/backend/backend
+EnvironmentFile=/opt/party-building/backend/backend/.env
+# 当前并发门控为进程内状态，第一阶段固定 1 worker，避免多进程各自放大模型并发。
+ExecStart=/opt/party-building/backend/backend/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8888 --workers 1 --limit-concurrency 300 --timeout-keep-alive 15
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/party-building/backend/backend/uploads /opt/party-building/backend/backend/data
+
+[Install]
+WantedBy=multi-user.target

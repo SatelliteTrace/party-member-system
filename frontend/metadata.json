@@ -1,0 +1,8 @@
+{
+  "name": "中财会计学院智能QA",
+  "description": "基于中央财经大学会计学院视觉规范，融合Gemini大模型与专业会计知识库的流式问答机器人。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

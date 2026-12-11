@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>支部工作管理台账系统 - 会计学院</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@19/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@19/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tailwindcss@4.0.0/dist/tailwindcss.js"></script>
+    <style>
+      body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      // 主应用组件
+      function App() {
+        const [currentPage, setCurrentPage] = useState('dashboard');
+        const [stats, setStats] = useState(null);
+        const [instances, setInstances] = useState([]);
+        const [tasks, setTasks] = useState([]);
+
+        // 加载数据
+        useEffect(() => {
+          // 模拟数据 - 演示用
+          setStats({
+            pending_tasks: 12,
+            pending_approvals: 5,
+            overdue_tasks: 2,
+            active_instances: 8
+          });
+
+          setInstances([
+            {
+              id: 1,
+              member_name: '张三',
+              template_name: '党员发展流程',
+              current_node_name: '确定为发展对象',
+              status: 'IN_PROGRESS',
+              progress_percentage: 60,
+              tasks: [
+                { id: 1, status: 'PENDING', is_overdue: true, task_name: '提交支委会会议记录' }
+              ]
+            },
+            {
+              id: 2,
+              member_name: '李四',
+              template_name: '党员发展流程',
+              current_node_name: '接收为预备党员',
+              status: 'IN_PROGRESS',
+              progress_percentage: 75,
+              tasks: [
+                { id: 2, status: 'SUBMITTED', is_overdue: false, task_name: '填写入党志愿书' }
+              ]
+            },
+            {
+              id: 3,
+              member_name: '王五',
+              template_name: '党员发展流程',
+              current_node_name: '递交入党申请书',
+              status: 'IN_PROGRESS',
+              progress_percentage: 20,
+              tasks: [
+                { id: 3, status: 'PENDING', is_overdue: false, task_name: '提交入党申请书' }
+              ]
+            }
+          ]);
+
+          setTasks([
+            { id: 1, task_name: '提交支委会会议记录', member_name: '张三', node_name: '确定为发展对象', status: 'PENDING', is_overdue: true, deadline: '2026-06-22' },
+            { id: 2, task_name: '填写入党志愿书', member_name: '李四', node_name: '接收为预备党员', status: 'SUBMITTED', is_overdue: false, deadline: '2026-07-10' },
+            { id: 3, task_name: '提交入党申请书', member_name: '王五', node_name: '递交入党申请书', status: 'PENDING', is_overdue: false, deadline: '2026-07-15' },
+            { id: 4, task_name: '进行政治审查', member_name: '张三', node_name: '确定为发展对象', status: 'PENDING', is_overdue: false, deadline: '2026-07-20' }
+          ]);
+        }, []);
+
+        return (
+          <div className="min-h-screen bg-gray-50">
+            {/* 顶部导航 */}
+            <nav className="bg-white shadow-sm border-b border-gray-200">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between h-16">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 flex items-center">
+                      <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <span className="text-white font-bold text-sm">党建</span>
+                      </div>
+                      <span className="ml-3 font-bold text-gray-900">支部工作管理台账系统</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-4">
+                    <span className="text-sm text-gray-600">会计学院</span>
+                    <button className="text-sm text-gray-600 hover:text-gray-900">
+                      返回问答 →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </nav>
+
+            {/* 导航菜单 */}
+            <div className="bg-white border-b border-gray-200">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex space-x-8">
+                  <button
+                    onClick={() => setCurrentPage('dashboard')}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                      currentPage === 'dashboard'
+                        ? 'border-blue-500 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    }`}
+                  >
+                    工作台
+                  </button>
+                  <button
+                    onClick={() => setCurrentPage('tasks')}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                      currentPage === 'tasks'
+                        ? 'border-blue-500 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    }`}
+                  >
+                    我的任务
+                  </button>
+                  <button
+                    onClick={() => setCurrentPage('workflow')}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                      currentPage === 'workflow'
+                        ? 'border-blue-500 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    }`}
+                  >
+                    流程看板
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 主内容区 */}
+            <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+              {/* 工作台页面 */}
+              {currentPage === 'dashboard' && (
+                <div>
+                  <div className="mb-6">
+                    <h1 className="text-2xl font-bold text-gray-900">工作台</h1>
+                    <p className="text-gray-600 mt-1">支部工作管理台账系统 - 演示版</p>
+                  </div>
+
+                  {/* 统计卡片 */}
+                  {stats && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                      <div className="bg-white rounded-lg shadow p-5 border-l-4 border-blue-500">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-gray-600 mb-1">待办任务</p>
+                            <p className="text-3xl font-bold text-gray-900">{stats.pending_tasks}</p>
+                          </div>
+                          <div className="bg-blue-100 p-3 rounded-full">
+                            <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-lg shadow p-5 border-l-4 border-yellow-500">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-gray-600 mb-1">待审批</p>
+                            <p className="text-3xl font-bold text-gray-900">{stats.pending_approvals}</p>
+                          </div>
+                          <div className="bg-yellow-100 p-3 rounded-full">
+                            <svg className="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-lg shadow p-5 border-l-4 border-red-500">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-gray-600 mb-1">逾期任务</p>
+                            <p className="text-3xl font-bold text-red-600">{stats.overdue_tasks}</p>
+                          </div>
+                          <div className="bg-red-100 p-3 rounded-full">
+                            <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-lg shadow p-5 border-l-4 border-green-500">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-gray-600 mb-1">进行中流程</p>
+                            <p className="text-3xl font-bold text-gray-900">{stats.active_instances}</p>
+                          </div>
+                          <div className="bg-green-100 p-3 rounded-full">
+                            <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 流程实例列表 */}
+                  <div className="mb-8">
+                    <h2 className="text-lg font-semibold text-gray-900 mb-4">📋 我的流程实例</h2>
+                    <div className="space-y-4">
+                      {instances.map((instance) => (
+                        <div key={instance.id} className="bg-white rounded-lg shadow p-5 hover:shadow-md transition-shadow">
+                          <div className="flex items-center justify-between mb-3">
+                            <div>
+                              <h3 className="font-medium text-gray-900">
+                                {instance.member_name} - {instance.template_name}
+                              </h3>
+                              <p className="text-sm text-gray-600 mt-1">
+                                当前节点：{instance.current_node_name}
+                              </p>
+                            </div>
+                            <span className={`px-2 py-1 rounded text-xs font-medium ${
+                              instance.status === 'IN_PROGRESS' ? 'text-blue-600 bg-blue-50' : 'text-green-600 bg-green-50'
+                            }`}>
+                              {instance.status === 'IN_PROGRESS' ? '进行中' : '已完成'}
+                            </span>
+                          </div>
+
+                          <div className="mb-2">
+                            <div className="flex items-center justify-between text-sm text-gray-600 mb-1">
+                              <span>进度</span>
+                              <span>{instance.progress_percentage}%</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2.5">
+                              <div
+                                className={`h-2.5 rounded-full ${
+                                  instance.progress_percentage < 30 ? 'bg-red-500' :
+                                  instance.progress_percentage < 70 ? 'bg-yellow-500' : 'bg-green-500'
+                                }`}
+                                style={{ width: `${instance.progress_percentage}%` }}
+                              ></div>
+                            </div>
+                          </div>
+
+                          {instance.tasks && instance.tasks.length > 0 && (
+                            <div className="mt-3 pt-3 border-t border-gray-100">
+                              <p className="text-sm text-gray-600">
+                                待办：{instance.tasks.filter(t => t.status === 'PENDING').length} 个任务
+                                {instance.tasks.some(t => t.is_overdue) && (
+                                  <span className="ml-2 text-red-600 font-medium">⚠️ 有逾期任务</span>
+                                )}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 任务列表页面 */}
+              {currentPage === 'tasks' && (
+                <div>
+                  <div className="mb-6">
+                    <h1 className="text-2xl font-bold text-gray-900">我的任务</h1>
+                  </div>
+
+                  <div className="bg-white rounded-lg shadow overflow-hidden">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">任务名称</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">党员</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">节点</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">截止日期</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {tasks.map((task) => (
+                          <tr key={task.id} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{task.task_name}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{task.member_name}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{task.node_name}</td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`px-2 py-1 rounded text-xs font-medium ${
+                                task.status === 'PENDING' ? 'text-yellow-600 bg-yellow-50' :
+                                task.status === 'SUBMITTED' ? 'text-blue-600 bg-blue-50' : 'text-green-600 bg-green-50'
+                              }`}>
+                                {task.status === 'PENDING' ? '待处理' : task.status === 'SUBMITTED' ? '已提交' : task.status}
+                              </span>
+                              {task.is_overdue && <span className="ml-2 text-red-600">⚠️ 逾期</span>}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                              {task.deadline}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* 流程看板页面 */}
+              {currentPage === 'workflow' && (
+                <div>
+                  <div className="mb-6">
+                    <h1 className="text-2xl font-bold text-gray-900">流程看板</h1>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                      <div className="bg-blue-50 rounded-lg p-3 mb-4">
+                        <h3 className="font-semibold text-blue-900">进行中 ({instances.filter(i => i.status === 'IN_PROGRESS').length})</h3>
+                      </div>
+                      <div className="space-y-3">
+                        {instances.filter(i => i.status === 'IN_PROGRESS').map((instance) => (
+                          <div key={instance.id} className="bg-white rounded-lg shadow p-4 border-l-4 border-blue-500">
+                            <h4 className="font-medium text-gray-900 mb-2">{instance.member_name}</h4>
+                            <p className="text-sm text-gray-600 mb-3">{instance.current_node_name}</p>
+                            <div className="mb-2">
+                              <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                                <span>进度</span>
+                                <span>{instance.progress_percentage}%</span>
+                              </div>
+                              <div className="w-full bg-gray-200 rounded-full h-2">
+                                <div
+                                  className="h-2 rounded-full bg-blue-500"
+                                  style={{ width: `${instance.progress_percentage}%` }}
+                                ></div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </main>
+          </div>
+        );
+      }
+
+      // 渲染应用
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --party-blue: #1564c3;
+  --party-blue-light: #e8f1fc;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background-color: #f8fafc;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* 脉冲动画（步骤条当前节点） */
+@keyframes party-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(21, 100, 195, 0.4); }
+  50% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(21, 100, 195, 0); }
+}
+.party-pulse {
+  animation: party-pulse 2s infinite;
+}
+
+/* 逾期闪烁 */
+@keyframes overdue-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.overdue-blink {
+  animation: overdue-blink 1.5s infinite;
+}
